@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseStringBoolean } from "./utils";
+import { getRequestSignal, parseStringBoolean } from "./utils";
 
 describe("parseStringBoolean", () => {
 	it("reads booleans and their exact string forms", () => {
@@ -26,6 +26,24 @@ describe("parseStringBoolean", () => {
 			["true"],
 		]) {
 			expect(parseStringBoolean(value)).toBeUndefined();
+		}
+	});
+});
+
+describe("getRequestSignal", () => {
+	it("returns a signal for a positive timeout", () => {
+		expect(getRequestSignal(1_000)).toBeInstanceOf(AbortSignal);
+	});
+
+	it("returns undefined when no usable timeout is set", () => {
+		for (const value of [
+			undefined,
+			0,
+			-1,
+			Number.NaN,
+			Number.POSITIVE_INFINITY,
+		]) {
+			expect(getRequestSignal(value)).toBeUndefined();
 		}
 	});
 });

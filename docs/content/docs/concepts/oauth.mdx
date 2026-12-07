@@ -599,7 +599,7 @@ A boolean value that determines whether to override the user information in the 
 
 ### timeout
 
-Maximum time in milliseconds to wait for each request Better Auth makes to the provider while completing a sign-in: the authorization code exchange, the user info requests and the key set (JWKS) requests. The limit covers the response headers and the body. A request that takes longer is aborted and the sign-in fails with an error redirect. There is no timeout by default.
+Maximum time in milliseconds to wait for each request Better Auth makes to the provider while completing a sign-in: the authorization code exchange, the user info requests and the key set (JWKS) requests. The limit covers the response headers and the body. A request that takes longer is aborted and the sign-in fails with an error redirect. There is no timeout by default, and `0` also means no timeout.
 
 ```ts title="auth.ts"
 export const auth = betterAuth({

@@ -348,7 +348,7 @@ export type ProviderOptions<Profile extends object = object> = {
 	 * headers and the body. A request that exceeds it is aborted and the
 	 * sign-in fails.
 	 *
-	 * By default no timeout is applied.
+	 * By default no timeout is applied. `0` also means no timeout.
 	 */
 	timeout?: number | undefined;
 	/**

@@ -317,7 +317,13 @@ export const microsoft = (options: MicrosoftOptions) => {
 							}
 						},
 					},
-				);
+				).catch((e) => {
+					// The photo is optional: a failed or timed-out request must not fail sign-in.
+					logger.error(
+						"Failed to fetch the Microsoft Entra ID profile photo",
+						e,
+					);
+				});
 			}
 			const userMap = await options.mapProfileToUser?.(user);
 			// Microsoft Entra ID does NOT include email_verified claim by default.

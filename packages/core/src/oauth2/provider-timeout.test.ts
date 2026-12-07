@@ -7,6 +7,7 @@ import { facebook } from "../social-providers/facebook";
 import { github } from "../social-providers/github";
 import { gitlab } from "../social-providers/gitlab";
 import { google } from "../social-providers/google";
+import { microsoft } from "../social-providers/microsoft-entra-id";
 import { validateAuthorizationCode } from "./validate-authorization-code";
 
 /**
@@ -211,6 +212,36 @@ describe.each(stalls)("provider request timeout (%s)", (stall) => {
 				provider.idToken!.jwks!({ alg: "RS256", kid: "key" } as never),
 			).rejects.toMatchObject({ name: "TimeoutError" });
 			expect(requests).toEqual(["/auth/keys"]);
+		},
+		TEST_LIMIT_MS,
+	);
+});
+
+describe.each(stalls)("Microsoft Entra ID photo timeout (%s)", (stall) => {
+	it(
+		"signs in without the photo when its request times out",
+		async () => {
+			const { origin, requests } = await startStallingServer(stall);
+			routeFetchTo(origin);
+			const provider = microsoft({
+				clientId: "id",
+				clientSecret: "secret",
+				timeout: TIMEOUT_MS,
+			});
+			const encode = (value: object) =>
+				Buffer.from(JSON.stringify(value)).toString("base64url");
+			const idToken = `${encode({ alg: "none" })}.${encode({
+				oid: "user-oid",
+				email: "user@example.com",
+				name: "User",
+			})}.`;
+			const result = await provider.getUserInfo({
+				idToken,
+				accessToken: "token",
+			});
+			expect(result?.user.email).toBe("user@example.com");
+			expect(result?.user.image).toBeUndefined();
+			expect(requests).toEqual(["/v1.0/me/photos/48x48/%24value"]);
 		},
 		TEST_LIMIT_MS,
 	);
