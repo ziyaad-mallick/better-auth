@@ -1,5 +1,17 @@
 # @better-auth/oauth-provider
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13098](https://github.com/better-auth/better-auth/pull/13098) [`fcbd28b`](https://github.com/better-auth/better-auth/commit/fcbd28ba76233f5762f4bd2b4ad4710053ce1df3) Thanks [@bytaesu](https://github.com/bytaesu)! - The JWT plugin can now sign with ML-DSA-44, ML-DSA-65, ML-DSA-87, and ES384, and OAuth provider resources accept them as `signingAlgorithm`. The JWKS publishes ML-DSA keys as `AKP` keys (RFC 9964), which some JWKS libraries reject along with the rest of the key set.
+
+  ID tokens signed with an ML-DSA key carry an `at_hash` computed with SHAKE256, as the OpenID Connect Token Hash Algorithms draft specifies. The `at_hash` for every other algorithm is unchanged.
+
+  Custom key stores can omit the stored algorithm for P-384 and ML-DSA keys. The plugin reads it from the public key.
+
+- [#13135](https://github.com/better-auth/better-auth/pull/13135) [`dc7e2c3`](https://github.com/better-auth/better-auth/commit/dc7e2c3a6e303e1006bef66edd7058968c114b3b) Thanks [@bytaesu](https://github.com/bytaesu)! - Discovery metadata now lists `none` in `revocation_endpoint_auth_methods_supported` whenever the token endpoint list includes it. `/oauth2/revoke` already accepted public clients sending only their `client_id`, but clients that follow RFC 8414 read the old list and concluded they could not revoke their own tokens.
+
 ## 1.7.30
 
 ### Patch Changes

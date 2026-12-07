@@ -1,5 +1,28 @@
 # better-auth
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13136](https://github.com/better-auth/better-auth/pull/13136) [`cc5e5c3`](https://github.com/better-auth/better-auth/commit/cc5e5c372ebb501be612e39dec0da8703a300e38) Thanks [@bytaesu](https://github.com/bytaesu)! - `password.hash` from `auth.$context` no longer throws "No auth context found" outside a request when `haveIBeenPwned` is enabled, such as in a seed or migration script. Those passwords are hashed without a breach check, the same as on any path the plugin does not check.
+
+- [#13098](https://github.com/better-auth/better-auth/pull/13098) [`fcbd28b`](https://github.com/better-auth/better-auth/commit/fcbd28ba76233f5762f4bd2b4ad4710053ce1df3) Thanks [@bytaesu](https://github.com/bytaesu)! - The JWT plugin can now sign with ML-DSA-44, ML-DSA-65, ML-DSA-87, and ES384, and OAuth provider resources accept them as `signingAlgorithm`. The JWKS publishes ML-DSA keys as `AKP` keys (RFC 9964), which some JWKS libraries reject along with the rest of the key set.
+
+  ID tokens signed with an ML-DSA key carry an `at_hash` computed with SHAKE256, as the OpenID Connect Token Hash Algorithms draft specifies. The `at_hash` for every other algorithm is unchanged.
+
+  Custom key stores can omit the stored algorithm for P-384 and ML-DSA keys. The plugin reads it from the public key.
+
+- [#12866](https://github.com/better-auth/better-auth/pull/12866) [`7c909b2`](https://github.com/better-auth/better-auth/commit/7c909b2001d35b5bfe8f920c95c6c08e980f6ab8) Thanks [@umeraamir69](https://github.com/umeraamir69)! - Fixed a server memory leak where each Vue SSR render that called `useSession()`, `useSession(useFetch)` or a plugin hook on a shared auth client left a store listener behind. Long-running Nuxt servers no longer grow with every page render.
+
+- Updated dependencies []:
+  - @better-auth/core@1.7.31
+  - @better-auth/drizzle-adapter@1.7.31
+  - @better-auth/kysely-adapter@1.7.31
+  - @better-auth/memory-adapter@1.7.31
+  - @better-auth/mongo-adapter@1.7.31
+  - @better-auth/prisma-adapter@1.7.31
+  - @better-auth/telemetry@1.7.31
+
 ## 1.7.30
 
 ### Patch Changes

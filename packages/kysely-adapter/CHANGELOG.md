@@ -1,5 +1,7 @@
 # @better-auth/kysely-adapter
 
+## 1.7.31
+
 ## 1.7.30
 
 ## 1.7.29
