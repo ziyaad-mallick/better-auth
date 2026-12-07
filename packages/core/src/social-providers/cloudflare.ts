@@ -10,6 +10,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 const authorizationEndpoint = "https://dash.cloudflare.com/oauth2/auth";
 const tokenEndpoint = "https://dash.cloudflare.com/oauth2/token";
@@ -201,7 +202,10 @@ export const cloudflare = (options: CloudflareOptions) => {
 
 			const { data, error } = await betterFetch<CloudflareUserResponse>(
 				userEndpoint,
-				{ headers: { authorization: `Bearer ${token.accessToken}` } },
+				{
+					headers: { authorization: `Bearer ${token.accessToken}` },
+					signal: getRequestSignal(options.timeout),
+				},
 			);
 
 			if (error || !data?.success || !data.result) {

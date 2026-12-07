@@ -8,6 +8,7 @@ import type {
 	TokenEndpointSecretAuthentication,
 } from "./token-endpoint-auth";
 import { applyTokenEndpointAuth } from "./token-endpoint-auth";
+import { getRequestSignal } from "./utils";
 import { verifyJwsToken } from "./verify";
 
 interface AuthorizationCodeRequestInput {
@@ -135,6 +136,7 @@ export async function validateAuthorizationCode({
 	additionalParams = {},
 	resource,
 }: ValidateAuthorizationCodeInput) {
+	options = typeof options === "function" ? await options() : options;
 	const { body, headers: requestHeaders } = await authorizationCodeRequest({
 		code,
 		codeVerifier,
@@ -153,6 +155,7 @@ export async function validateAuthorizationCode({
 		method: "POST",
 		body: body,
 		headers: requestHeaders,
+		signal: getRequestSignal(options.timeout),
 	});
 	if (error) {
 		throw error;

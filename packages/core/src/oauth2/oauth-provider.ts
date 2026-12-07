@@ -342,6 +342,16 @@ export type ProviderOptions<Profile extends object = object> = {
 	 */
 	clientKey?: string | undefined;
 	/**
+	 * Maximum time in milliseconds to wait for each provider request made while
+	 * completing a sign-in: the authorization code exchange, the user info
+	 * requests and the key set (JWKS) requests. The deadline covers the response
+	 * headers and the body. A request that exceeds it is aborted and the
+	 * sign-in fails.
+	 *
+	 * By default no timeout is applied.
+	 */
+	timeout?: number | undefined;
+	/**
 	 * Disable provider from allowing users to sign in
 	 * with this provider with an id token sent from the
 	 * client.

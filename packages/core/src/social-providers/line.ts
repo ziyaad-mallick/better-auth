@@ -7,6 +7,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface LineIdTokenPayload {
 	iss: string;
@@ -113,6 +114,7 @@ export const line = (options: LineOptions) => {
 								"content-type": "application/x-www-form-urlencoded",
 							},
 							body,
+							signal: getRequestSignal(options.timeout),
 						},
 					);
 				if (error || !data) {
@@ -138,6 +140,7 @@ export const line = (options: LineOptions) => {
 			// Fallback to UserInfo endpoint
 			if (!profile) {
 				const { data } = await betterFetch<LineUserInfo>(userInfoEndpoint, {
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

@@ -2,6 +2,7 @@ import { betterFetch } from "@better-fetch/fetch";
 import type { OAuth2Tokens, OAuthProvider, ProviderOptions } from "../oauth2";
 import { RESERVED_AUTHORIZATION_PARAMS_SET } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 import { createPlaceholderEmail } from "../utils/email";
 
 /**
@@ -102,6 +103,7 @@ export const wechat = (options: WeChatOptions) => {
 				errcode?: number;
 				errmsg?: string;
 			}>("https://api.weixin.qq.com/sns/oauth2/access_token", {
+				signal: getRequestSignal(options.timeout),
 				method: "GET",
 				query: {
 					appid: options.clientId,
@@ -189,6 +191,7 @@ export const wechat = (options: WeChatOptions) => {
 			const { data: profile, error } = await betterFetch<
 				WeChatProfile & { errcode?: number; errmsg?: string }
 			>("https://api.weixin.qq.com/sns/userinfo?" + params.toString(), {
+				signal: getRequestSignal(options.timeout),
 				method: "GET",
 			});
 

@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 export interface DiscordProfile extends Record<string, any> {
 	/** the user's id (i.e. the numerical snowflake) */
 	id: string;
@@ -138,6 +139,7 @@ export const discord = (options: DiscordOptions) => {
 			const { data: profile, error } = await betterFetch<DiscordProfile>(
 				"https://discord.com/api/users/@me",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

@@ -69,15 +69,26 @@ export async function exchangeOAuthCallback(
 		return { error: OAUTH_CALLBACK_ERROR_CODES.INVALID_CODE };
 	}
 
-	const result = await provider.getUserInfo({
-		...tokens,
-		expectedIdTokenNonce: callback.idTokenNonce,
-		/**
-		 * The user object from the provider
-		 * This is only available for some providers like Apple
-		 */
-		user: safeJSONParse(callback.user) ?? undefined,
-	});
+	let result: Awaited<ReturnType<typeof provider.getUserInfo>>;
+	try {
+		result = await provider.getUserInfo({
+			...tokens,
+			expectedIdTokenNonce: callback.idTokenNonce,
+			/**
+			 * The user object from the provider
+			 * This is only available for some providers like Apple
+			 */
+			user: safeJSONParse(callback.user) ?? undefined,
+		});
+	} catch (error) {
+		// A provider request that hit its `timeout` fails the sign-in like a
+		// missing profile. Other errors keep propagating.
+		if (!(error instanceof Error) || error.name !== "TimeoutError") {
+			throw error;
+		}
+		ctx.context.logger.error("Timed out getting user info", error);
+		return { error: OAUTH_CALLBACK_ERROR_CODES.UNABLE_TO_GET_USER_INFO };
+	}
 	if (!result?.user) {
 		ctx.context.logger.error("Unable to get user info");
 		return { error: OAUTH_CALLBACK_ERROR_CODES.UNABLE_TO_GET_USER_INFO };

@@ -6,6 +6,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 interface Partner {
 	/** Partner-specific ID (consent required: kakaotalk_message) */
@@ -228,6 +229,7 @@ export const kakao = (options: KakaoOptions) => {
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},
+					signal: getRequestSignal(options.timeout),
 				},
 			);
 			if (error || !profile) {

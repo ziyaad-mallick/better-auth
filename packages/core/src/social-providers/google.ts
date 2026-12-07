@@ -10,6 +10,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 import { getIdTokenVerifyOptions } from "../oauth2/verify-id-token";
 
 export interface GoogleProfile {
@@ -225,7 +226,7 @@ export const google = (options: GoogleOptions) => {
 				},
 		idToken: {
 			// https://developers.google.com/identity/sign-in/web/backend-auth#verify-the-integrity-of-the-id-token
-			jwks: (header) => getGooglePublicKey(header.kid!),
+			jwks: (header) => getGooglePublicKey(header.kid!, options.timeout),
 			issuer: ["https://accounts.google.com", "accounts.google.com"],
 			audience: options.clientId,
 			algorithms: GOOGLE_ID_TOKEN_ALGORITHMS,
@@ -274,15 +275,15 @@ export const google = (options: GoogleOptions) => {
 	} satisfies OAuthProvider<GoogleProfile>;
 };
 
-export const getGooglePublicKey = async (kid: string) => {
-	const [publicKey] = await getGooglePublicKeys(kid);
+export const getGooglePublicKey = async (kid: string, timeout?: number) => {
+	const [publicKey] = await getGooglePublicKeys(kid, timeout);
 	if (!publicKey) {
 		throw new Error(`JWK with kid ${kid} not found`);
 	}
 	return publicKey;
 };
 
-const getGooglePublicKeys = async (kid?: string) => {
+const getGooglePublicKeys = async (kid?: string, timeout?: number) => {
 	const { data } = await fetchRefusingRedirects<{
 		keys: Array<{
 			kid: string;
@@ -292,7 +293,9 @@ const getGooglePublicKeys = async (kid?: string) => {
 			n: string;
 			e: string;
 		}>;
-	}>("https://www.googleapis.com/oauth2/v3/certs");
+	}>("https://www.googleapis.com/oauth2/v3/certs", {
+		signal: getRequestSignal(timeout),
+	});
 
 	if (!data?.keys) {
 		throw new APIError("BAD_REQUEST", {

@@ -11,6 +11,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface CognitoProfile {
 	sub: string;
@@ -160,7 +161,12 @@ export const cognito = (options: CognitoOptions) => {
 
 		idToken: {
 			jwks: (header) =>
-				getCognitoPublicKey(header.kid!, options.region, options.userPoolId),
+				getCognitoPublicKey(
+					header.kid!,
+					options.region,
+					options.userPoolId,
+					options.timeout,
+				),
 			issuer: `https://cognito-idp.${options.region}.amazonaws.com/${options.userPoolId}`,
 			audience: options.clientId,
 			algorithms: ["RS256"],
@@ -209,6 +215,7 @@ export const cognito = (options: CognitoOptions) => {
 							headers: {
 								Authorization: `Bearer ${token.accessToken}`,
 							},
+							signal: getRequestSignal(options.timeout),
 						},
 					);
 
@@ -247,6 +254,7 @@ export const getCognitoPublicKey = async (
 	kid: string,
 	region: string,
 	userPoolId: string,
+	timeout?: number,
 ) => {
 	const COGNITO_JWKS_URI = `https://cognito-idp.${region}.amazonaws.com/${userPoolId}/.well-known/jwks.json`;
 
@@ -260,7 +268,7 @@ export const getCognitoPublicKey = async (
 				n: string;
 				e: string;
 			}>;
-		}>(COGNITO_JWKS_URI);
+		}>(COGNITO_JWKS_URI, { signal: getRequestSignal(timeout) });
 
 		if (!data?.keys) {
 			throw new APIError("BAD_REQUEST", {

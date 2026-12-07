@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface VkProfile {
 	user: {
@@ -96,6 +97,7 @@ export const vk = (options: VkOption) => {
 			const { data: profile, error } = await betterFetch<VkProfile>(
 				"https://id.vk.com/oauth2/user_info",
 				{
+					signal: getRequestSignal(options.timeout),
 					method: "POST",
 					headers: {
 						"Content-Type": "application/x-www-form-urlencoded",

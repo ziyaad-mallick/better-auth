@@ -7,6 +7,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface SalesforceProfile {
 	sub: string;
@@ -132,6 +133,7 @@ export const salesforce = (options: SalesforceOptions) => {
 				const { data: user } = await betterFetch<SalesforceProfile>(
 					userInfoEndpoint,
 					{
+						signal: getRequestSignal(options.timeout),
 						headers: {
 							Authorization: `Bearer ${token.accessToken}`,
 						},

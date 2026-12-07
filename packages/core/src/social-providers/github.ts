@@ -7,6 +7,7 @@ import {
 	refreshAccessToken,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 import { authorizationCodeRequest } from "../oauth2/validate-authorization-code";
 
 export interface GithubProfile {
@@ -106,6 +107,7 @@ export const github = (options: GithubOptions) => {
 				method: "POST",
 				body: body,
 				headers: requestHeaders,
+				signal: getRequestSignal(options.timeout),
 			});
 
 			if (error) {
@@ -144,6 +146,7 @@ export const github = (options: GithubOptions) => {
 						"User-Agent": "better-auth",
 						authorization: `Bearer ${token.accessToken}`,
 					},
+					signal: getRequestSignal(options.timeout),
 				},
 			);
 			if (error) {
@@ -157,6 +160,7 @@ export const github = (options: GithubOptions) => {
 					visibility: "public" | "private";
 				}[]
 			>("https://api.github.com/user/emails", {
+				signal: getRequestSignal(options.timeout),
 				headers: {
 					Authorization: `Bearer ${token.accessToken}`,
 					"User-Agent": "better-auth",

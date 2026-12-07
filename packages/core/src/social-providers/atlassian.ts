@@ -7,6 +7,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface AtlassianProfile {
 	account_type?: string | undefined;
@@ -112,6 +113,7 @@ export const atlassian = (options: AtlassianOptions) => {
 					email?: string | undefined;
 					picture?: string | undefined;
 				}>("https://api.atlassian.com/me", {
+					signal: getRequestSignal(options.timeout),
 					headers: { Authorization: `Bearer ${token.accessToken}` },
 				});
 

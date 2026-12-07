@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface NaverProfile {
 	/** API response result code */
@@ -87,6 +88,7 @@ export const naver = (options: NaverOptions) => {
 			const { data: profile, error } = await betterFetch<NaverProfile>(
 				"https://openapi.naver.com/v1/nid/me",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},

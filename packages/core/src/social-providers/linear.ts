@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface LinearUser {
 	id: string;
@@ -83,6 +84,7 @@ export const linear = (options: LinearOptions) => {
 				"https://api.linear.app/graphql",
 				{
 					method: "POST",
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						"Content-Type": "application/json",
 						Authorization: `Bearer ${token.accessToken}`,

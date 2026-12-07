@@ -9,6 +9,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 import { createPlaceholderEmail } from "../utils/email";
 
 export interface RedditProfile {
@@ -30,6 +31,7 @@ export const reddit = (options: RedditOptions) => {
 	const tokenRequestOptions = {
 		clientId: options.clientId,
 		clientSecret: options.clientSecret,
+		timeout: options.timeout,
 	};
 	const tokenEndpointAuth = {
 		method: "client_secret_basic",
@@ -86,6 +88,7 @@ export const reddit = (options: RedditOptions) => {
 			const { data: profile, error } = await betterFetch<RedditProfile>(
 				"https://oauth.reddit.com/api/v1/me",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 						"User-Agent": "better-auth",

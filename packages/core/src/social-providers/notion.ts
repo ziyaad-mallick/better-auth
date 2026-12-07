@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface NotionProfile {
 	object: "user";
@@ -86,6 +87,7 @@ export const notion = (options: NotionOptions) => {
 					};
 				};
 			}>("https://api.notion.com/v1/users/me", {
+				signal: getRequestSignal(options.timeout),
 				headers: {
 					Authorization: `Bearer ${token.accessToken}`,
 					"Notion-Version": "2022-06-28",

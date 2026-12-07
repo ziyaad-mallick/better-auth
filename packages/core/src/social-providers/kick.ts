@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface KickProfile {
 	/**
@@ -86,6 +87,7 @@ export const kick = (options: KickOptions) => {
 				data: KickProfile[];
 			}>("https://api.kick.com/public/v1/users", {
 				method: "GET",
+				signal: getRequestSignal(options.timeout),
 				headers: {
 					Authorization: `Bearer ${token.accessToken}`,
 				},

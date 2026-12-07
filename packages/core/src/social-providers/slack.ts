@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface SlackProfile extends Record<string, any> {
 	ok: boolean;
@@ -91,6 +92,7 @@ export const slack = (options: SlackOptions) => {
 			const { data: profile, error } = await betterFetch<SlackProfile>(
 				"https://slack.com/api/openid.connect.userInfo",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

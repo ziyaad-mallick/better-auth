@@ -369,6 +369,7 @@ export const auth = betterAuth({
 * `disableIdTokenSignIn`: Disable sign in with ID token sent from the client (optional)
 * `disableDefaultScope`: Disable the provider's default scopes (optional)
 * `authorizationEndpoint`: Custom authorization endpoint URL (optional)
+* `timeout`: Maximum time in milliseconds to wait for each request to the provider during sign-in: the code exchange, user info requests and key set requests. No timeout is applied by default (optional)
 
 ## `plugins`
 

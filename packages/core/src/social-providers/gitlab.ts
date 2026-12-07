@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface GitlabProfile extends Record<string, any> {
 	id: number;
@@ -133,7 +134,10 @@ export const gitlab = (options: GitlabOptions) => {
 			}
 			const { data: profile, error } = await betterFetch<GitlabProfile>(
 				userinfoEndpoint,
-				{ headers: { authorization: `Bearer ${token.accessToken}` } },
+				{
+					headers: { authorization: `Bearer ${token.accessToken}` },
+					signal: getRequestSignal(options.timeout),
+				},
 			);
 			if (error || profile.state !== "active" || profile.locked) {
 				return null;

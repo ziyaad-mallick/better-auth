@@ -10,6 +10,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 export interface FacebookGraphProfile {
 	id: string;
 	name: string;
@@ -72,6 +73,7 @@ async function verifyFacebookAccessToken(
 	const { data, error } = await fetchRefusingRedirects<{
 		data?: FacebookDebugTokenData;
 	}>("https://graph.facebook.com/debug_token", {
+		signal: getRequestSignal(options.timeout),
 		query: {
 			input_token: accessToken,
 			access_token: appAccessToken,
@@ -241,6 +243,7 @@ export const facebook = (options: FacebookOptions) => {
 						type: "Bearer",
 						token: accessToken,
 					},
+					signal: getRequestSignal(options.timeout),
 				},
 			);
 			if (error) {

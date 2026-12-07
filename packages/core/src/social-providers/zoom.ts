@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export type LoginType =
 	| 0 /** Facebook OAuth */
@@ -197,6 +198,7 @@ export const zoom = (userOptions: ZoomOptions) => {
 			const { data: profile, error } = await betterFetch<ZoomProfile>(
 				"https://api.zoom.us/v2/users/me",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

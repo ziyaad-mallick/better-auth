@@ -115,3 +115,12 @@ export async function generateCodeChallenge(codeVerifier: string) {
 		padding: false,
 	});
 }
+
+/**
+ * Abort signal for one provider request, or `undefined` when no timeout is
+ * set. betterFetch's own `timeout` option stops counting once the response
+ * headers arrive, so a signal is used to bound the body as well.
+ */
+export function getRequestSignal(timeout?: number | undefined) {
+	return timeout ? AbortSignal.timeout(timeout) : undefined;
+}

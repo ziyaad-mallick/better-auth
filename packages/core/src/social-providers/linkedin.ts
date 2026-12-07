@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface LinkedInProfile {
 	sub: string;
@@ -85,6 +86,7 @@ export const linkedin = (options: LinkedInOptions) => {
 				"https://api.linkedin.com/v2/userinfo",
 				{
 					method: "GET",
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},

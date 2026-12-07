@@ -7,6 +7,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface FigmaProfile {
 	id: string;
@@ -92,6 +93,7 @@ export const figma = (options: FigmaOptions) => {
 				const { data: profile } = await betterFetch<FigmaProfile>(
 					"https://api.figma.com/v1/me",
 					{
+						signal: getRequestSignal(options.timeout),
 						headers: {
 							Authorization: `Bearer ${token.accessToken}`,
 						},

@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 import { createPlaceholderEmail } from "../utils/email";
 
 export interface RobloxProfile extends Record<string, any> {
@@ -87,6 +88,7 @@ export const roblox = (options: RobloxOptions) => {
 			const { data: profile, error } = await betterFetch<RobloxProfile>(
 				"https://apis.roblox.com/oauth/v1/userinfo",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

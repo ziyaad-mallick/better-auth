@@ -9,6 +9,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 import { createPlaceholderEmail } from "../utils/email";
 
 /**
@@ -175,7 +176,7 @@ export const tiktok = (options: TiktokOptions) => {
 				code,
 				codeVerifier,
 				redirectURI: options.redirectURI || redirectURI,
-				options: {},
+				options: { timeout: options.timeout },
 				tokenEndpoint,
 				tokenEndpointAuth,
 			});
@@ -204,6 +205,7 @@ export const tiktok = (options: TiktokOptions) => {
 			const { data: profile, error } = await betterFetch<TiktokProfile>(
 				`https://open.tiktokapis.com/v2/user/info/?fields=${fields.join(",")}`,
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						authorization: `Bearer ${token.accessToken}`,
 					},

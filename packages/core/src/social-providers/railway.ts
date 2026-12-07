@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 const authorizationEndpoint = "https://backboard.railway.com/oauth/auth";
 const tokenEndpoint = "https://backboard.railway.com/oauth/token";
@@ -83,7 +84,10 @@ export const railway = (options: RailwayOptions) => {
 			}
 			const { data: profile, error } = await betterFetch<RailwayProfile>(
 				userinfoEndpoint,
-				{ headers: { authorization: `Bearer ${token.accessToken}` } },
+				{
+					headers: { authorization: `Bearer ${token.accessToken}` },
+					signal: getRequestSignal(options.timeout),
+				},
 			);
 			if (error || !profile) {
 				return null;

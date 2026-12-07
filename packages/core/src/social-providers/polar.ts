@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface PolarProfile {
 	id: string;
@@ -91,6 +92,7 @@ export const polar = (options: PolarOptions) => {
 			const { data: profile, error } = await betterFetch<PolarProfile>(
 				"https://api.polar.sh/v1/oauth2/userinfo",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},

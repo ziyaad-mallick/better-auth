@@ -10,6 +10,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 export interface AppleProfile {
 	/**
 	 * The subject registered claim identifies the principal that’s the subject
@@ -123,7 +124,7 @@ export const apple = (options: AppleOptions) => {
 			});
 		},
 		idToken: {
-			jwks: (header) => getApplePublicKey(header.kid!),
+			jwks: (header) => getApplePublicKey(header.kid!, options.timeout),
 			issuer: "https://appleid.apple.com",
 			algorithms: ["RS256"],
 			audience:
@@ -187,7 +188,7 @@ export const apple = (options: AppleOptions) => {
 	} satisfies OAuthProvider<AppleProfile>;
 };
 
-export const getApplePublicKey = async (kid: string) => {
+export const getApplePublicKey = async (kid: string, timeout?: number) => {
 	const APPLE_BASE_URL = "https://appleid.apple.com";
 	const JWKS_APPLE_URI = "/auth/keys";
 	const { data } = await fetchRefusingRedirects<{
@@ -199,7 +200,9 @@ export const getApplePublicKey = async (kid: string) => {
 			n: string;
 			e: string;
 		}>;
-	}>(`${APPLE_BASE_URL}${JWKS_APPLE_URI}`);
+	}>(`${APPLE_BASE_URL}${JWKS_APPLE_URI}`, {
+		signal: getRequestSignal(timeout),
+	});
 	if (!data?.keys) {
 		throw new APIError("BAD_REQUEST", {
 			message: "Keys not found",

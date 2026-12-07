@@ -6,6 +6,7 @@ import type {
 	TokenEndpointAuth,
 } from "../oauth2";
 import { createAuthorizationURL, validateAuthorizationCode } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface VercelProfile {
 	sub: string;
@@ -98,6 +99,7 @@ export const vercel = (options: VercelOptions) => {
 			const { data: profile, error } = await betterFetch<VercelProfile>(
 				"https://api.vercel.com/login/oauth/userinfo",
 				{
+					signal: getRequestSignal(options.timeout),
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},

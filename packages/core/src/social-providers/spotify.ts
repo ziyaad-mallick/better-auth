@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface SpotifyProfile {
 	id: string;
@@ -75,6 +76,7 @@ export const spotify = (options: SpotifyOptions) => {
 			const { data: profile, error } = await betterFetch<SpotifyProfile>(
 				"https://api.spotify.com/v1/me",
 				{
+					signal: getRequestSignal(options.timeout),
 					method: "GET",
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,

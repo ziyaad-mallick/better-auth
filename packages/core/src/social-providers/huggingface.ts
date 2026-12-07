@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface HuggingFaceProfile {
 	sub: string;
@@ -104,6 +105,7 @@ export const huggingface = (options: HuggingFaceOptions) => {
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},
+					signal: getRequestSignal(options.timeout),
 				},
 			);
 			if (error) {

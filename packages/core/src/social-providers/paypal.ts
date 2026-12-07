@@ -12,6 +12,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface PayPalProfile {
 	sub?: string | undefined;
@@ -85,6 +86,7 @@ export const paypal = (options: PayPalOptions) => {
 	const tokenRequestOptions = {
 		clientId: options.clientId,
 		clientSecret: options.clientSecret,
+		timeout: options.timeout,
 	};
 	const tokenEndpointAuth = {
 		method: "client_secret_basic",
@@ -175,6 +177,7 @@ export const paypal = (options: PayPalOptions) => {
 				const response = await betterFetch<PayPalProfile>(
 					`${userInfoEndpoint}?schema=paypalv1.1`,
 					{
+						signal: getRequestSignal(options.timeout),
 						headers: {
 							Authorization: `Bearer ${token.accessToken}`,
 							Accept: "application/json",

@@ -597,6 +597,22 @@ export const auth = betterAuth({
 
 A boolean value that determines whether to override the user information in the database when signing in. By default, it is set to `false`, meaning that the user information will not be overridden during sign-in. If you want to update the user information every time they sign in, set this to `true`.
 
+### timeout
+
+Maximum time in milliseconds to wait for each request Better Auth makes to the provider while completing a sign-in: the authorization code exchange, the user info requests and the key set (JWKS) requests. The limit covers the response headers and the body. A request that takes longer is aborted and the sign-in fails with an error redirect. There is no timeout by default.
+
+```ts title="auth.ts"
+export const auth = betterAuth({
+  socialProviders: {
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      timeout: 10_000, // [!code highlight]
+    },
+  },
+});
+```
+
 ### requireEmailVerification
 
 Require this provider's email to be verified before a session is created. Defaults to `false`.

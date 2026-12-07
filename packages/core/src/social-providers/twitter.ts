@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 import { createPlaceholderEmail } from "../utils/email";
 
 export interface TwitterProfile {
@@ -160,6 +161,7 @@ export const twitter = (options: TwitterOption) => {
 				await betterFetch<TwitterProfile>(
 					"https://api.x.com/2/users/me?user.fields=profile_image_url",
 					{
+						signal: getRequestSignal(options.timeout),
 						method: "GET",
 						headers: {
 							Authorization: `Bearer ${token.accessToken}`,
@@ -174,6 +176,7 @@ export const twitter = (options: TwitterOption) => {
 			const { data: emailData, error: emailError } = await betterFetch<{
 				data: { confirmed_email: string };
 			}>("https://api.x.com/2/users/me?user.fields=confirmed_email", {
+				signal: getRequestSignal(options.timeout),
 				method: "GET",
 				headers: {
 					Authorization: `Bearer ${token.accessToken}`,

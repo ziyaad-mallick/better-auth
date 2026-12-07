@@ -5,6 +5,7 @@ import {
 	refreshAccessToken,
 	validateAuthorizationCode,
 } from "../oauth2";
+import { getRequestSignal } from "../oauth2/utils";
 
 export interface DropboxProfile {
 	account_id: string;
@@ -91,6 +92,7 @@ export const dropbox = (options: DropboxOptions) => {
 					headers: {
 						Authorization: `Bearer ${token.accessToken}`,
 					},
+					signal: getRequestSignal(options.timeout),
 				},
 			);
 

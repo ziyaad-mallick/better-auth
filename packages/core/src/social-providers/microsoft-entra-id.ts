@@ -17,6 +17,7 @@ import {
 	validateAuthorizationCode,
 } from "../oauth2";
 import { fetchRefusingRedirects } from "../oauth2/reject-redirects";
+import { getRequestSignal } from "../oauth2/utils";
 
 /**
  * Microsoft's fixed tenant id for personal (consumer) Microsoft accounts. Every
@@ -229,7 +230,8 @@ export const microsoft = (options: MicrosoftOptions) => {
 			});
 		},
 		idToken: {
-			jwks: (header) => getMicrosoftPublicKey(header.kid!, tenant, authority),
+			jwks: (header) =>
+				getMicrosoftPublicKey(header.kid!, tenant, authority, options.timeout),
 			algorithms: ["RS256"],
 			audience: options.clientId,
 			maxTokenAge: "1h",
@@ -292,6 +294,7 @@ export const microsoft = (options: MicrosoftOptions) => {
 				await betterFetch<ArrayBuffer>(
 					`https://graph.microsoft.com/v1.0/me/photos/${profilePhotoSize}x${profilePhotoSize}/$value`,
 					{
+						signal: getRequestSignal(options.timeout),
 						headers: {
 							Authorization: `Bearer ${token.accessToken}`,
 						},
@@ -369,6 +372,7 @@ export const getMicrosoftPublicKey = async (
 	kid: string,
 	tenant: string,
 	authority: string,
+	timeout?: number,
 ) => {
 	const { data } = await fetchRefusingRedirects<{
 		keys: Array<{
@@ -381,7 +385,9 @@ export const getMicrosoftPublicKey = async (
 			x5c?: string[];
 			x5t?: string;
 		}>;
-	}>(`${authority}/${tenant}/discovery/v2.0/keys`);
+	}>(`${authority}/${tenant}/discovery/v2.0/keys`, {
+		signal: getRequestSignal(timeout),
+	});
 
 	if (!data?.keys) {
 		throw new APIError("BAD_REQUEST", {
